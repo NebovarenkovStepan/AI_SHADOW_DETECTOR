@@ -1,0 +1,13 @@
+$Version = "Номер версиии"
+$Project = "Путь до папки с проектом"
+
+Set-Location $Project
+
+docker build `
+  --platform linux/amd64 `
+  --pull `
+  --tag "ai-proxy-icap:$Version" `
+  .
+
+
+New-Item -ItemType Directory -Force -Path ".\dist" | Out-Null
