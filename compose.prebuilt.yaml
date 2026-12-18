@@ -1,0 +1,26 @@
+services:
+  ai-proxy:
+    image: ai-proxy-icap:1.5.9
+    container_name: ai-proxy-icap
+    network_mode: host
+    restart: unless-stopped
+    read_only: true
+    init: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    volumes:
+      - /etc/AI_Proxy/config.yaml:/etc/AI_Proxy/config.yaml:ro
+      - /etc/AI_Proxy/logs:/etc/AI_Proxy/logs
+      - /etc/AI_Proxy/acl:/etc/AI_Proxy/acl
+      - /etc/AI_Proxy/files:/etc/AI_Proxy/files
+      - /etc/AI_Proxy/web-tls:/etc/AI_Proxy/web-tls:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    stop_grace_period: 20s

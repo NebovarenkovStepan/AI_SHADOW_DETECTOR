@@ -1,0 +1,420 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.test/schemas/ai_traffic_event.schema.json",
+  "title": "AI traffic event",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_time",
+    "source",
+    "sensor_id",
+    "user_id",
+    "user_name",
+    "device_id",
+    "device_ip",
+    "device_mac",
+    "process_name",
+    "destination_ip",
+    "destination_port",
+    "domain",
+    "url",
+    "http_method",
+    "ai_service_id",
+    "ai_service_name",
+    "object_type",
+    "file_name",
+    "file_name_source",
+    "file_sha256",
+    "file_size",
+    "mime",
+    "prompt_length",
+    "prompt_hash",
+    "classifications",
+    "masked_evidence",
+    "content_visibility",
+    "detection_method",
+    "confidence",
+    "action",
+    "policy_id",
+    "policy_version",
+    "source_event_id",
+    "correlation_id",
+    "correlation_confidence",
+    "limitations"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_time": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "source": {
+      "enum": [
+        "squid_icap"
+      ]
+    },
+    "sensor_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "user_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "user_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "device_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "device_ip": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "device_mac": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "process_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "destination_ip": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "destination_port": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "domain": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "http_method": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ai_service_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ai_service_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "object_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "file_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "file_name_source": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "file_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "file_size": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "mime": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prompt_length": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "prompt_hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "classifications": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "masked_evidence": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "content_visibility": {
+      "enum": [
+        "FULL",
+        "PARTIAL",
+        "METADATA_ONLY",
+        "OPAQUE",
+        "ERROR"
+      ]
+    },
+    "detection_method": {
+      "type": "string",
+      "minLength": 1
+    },
+    "confidence": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "action": {
+      "enum": [
+        "LOG",
+        null
+      ]
+    },
+    "policy_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "policy_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_event_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "correlation_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "correlation_confidence": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "user_agent": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "multipart_field": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "catalog_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ai_service_category": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "demo_prompt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "workspace": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "scan_result": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "traffic_direction": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "observed_action": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "config_hash": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "timestamp_source": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "local_file_path_hash": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "content_length": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "request_body": {
+      "type": ["string", "null"],
+      "maxLength": 1048576
+    },
+    "request_body_format": {
+      "enum": ["json", "form", "text", "multipart_fields", null]
+    },
+    "request_body_encoding": {
+      "type": ["string", "null"]
+    },
+    "request_body_status": {
+      "enum": ["DISABLED", "EXTRACTED", "TRUNCATED", "SKIPPED", "ERROR"]
+    },
+    "request_body_reason": {
+      "type": ["string", "null"]
+    },
+    "request_body_length": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "request_body_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "request_body_truncated": {
+      "type": "boolean"
+    },
+    "request_body_redacted": {
+      "type": "boolean"
+    },
+    "file_content": {
+      "type": ["string", "null"],
+      "maxLength": 1048576
+    },
+    "file_content_format": {
+      "enum": ["text", "pdf", "docx", null]
+    },
+    "file_content_scope": {
+      "enum": ["file", "text_layer", "main_document", null]
+    },
+    "file_content_encoding": {
+      "type": ["string", "null"]
+    },
+    "file_content_status": {
+      "enum": ["DISABLED", "EXTRACTED", "TRUNCATED", "SKIPPED", "ERROR"]
+    },
+    "file_content_reason": {
+      "type": ["string", "null"]
+    },
+    "file_content_truncated": {
+      "type": "boolean"
+    },
+    "file_content_redacted": {
+      "type": "boolean"
+    },
+    "stored_file_id": {
+      "type": ["string", "null"],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "stored_file_available": {
+      "type": "boolean"
+    },
+    "stored_file_reason": {
+      "type": ["string", "null"]
+    }
+  },
+  "additionalProperties": false
+}

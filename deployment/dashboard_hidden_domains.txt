@@ -1,0 +1,21 @@
+# Dashboard-only exclusions. Raw JSONL logging and Squid analysis continue.
+# Exact domain:
+login.microsoftonline.com
+substrate.office.com
+
+# Domain plus all subdomains:
+*.events.data.microsoft.com
+*.aria.microsoft.com
+*.gstatic.com
+challenges.cloudflare.com
+*.portal101.cn
+*.gator.volces.com
+safebrowsing.googleapis.com
+analytics.google.com
+*.google-analytics.com
+*.googletagmanager.com
+*.aplus.qwen.ai
+*.app.adjust.com
+
+# Advanced regular expression:
+# re:^(?:cache|telemetry)\.example\.org$

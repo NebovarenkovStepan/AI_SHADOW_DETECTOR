@@ -1,0 +1,2 @@
+# Not connected to squid.conf.example. Manual enforcement only.
+# After review, an administrator may copy a confirmed rule into a separate Squid deny ACL.

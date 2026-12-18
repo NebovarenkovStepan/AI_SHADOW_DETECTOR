@@ -1,0 +1,57 @@
+# Squid 6/7 explicit proxy + full HTTP(S) request analysis + local REQMOD ICAP.
+# Replace every __PLACEHOLDER__ before use. Do not expose port 3128 to the Internet.
+
+visible_hostname ai-squid-lab
+# Port-only form listens on addresses currently assigned to the host. Restrict it
+# to __LAN_CIDR__ with http_access and the host firewall.
+http_port __PROXY_PORT__ ssl-bump tls-cert=__CA_CERT__ tls-key=__CA_KEY__ generate-host-certificates=on dynamic_cert_mem_cache_size=16MB
+
+sslcrtd_program __CERTGEN__ -s __SSL_DB__ -M 64MB
+sslcrtd_children 8 startup=1 idle=1
+tls_outgoing_options min-version=1.2
+
+acl localnet src __LAN_CIDR__
+acl localhost src 127.0.0.1/32 ::1
+acl SSL_ports port 443
+acl Safe_ports port 80 443
+acl CONNECT method CONNECT
+acl bump_step1 at_step SslBump1
+acl bypass_tls ssl::server_name_regex -i "__BYPASS_ACL__"
+acl bypass_http dstdom_regex -i "__BYPASS_ACL__"
+
+http_access deny !Safe_ports
+http_access deny CONNECT !SSL_ports
+http_access allow localhost manager
+http_access deny manager
+http_access allow localhost
+http_access allow localnet
+http_access deny all
+
+# Read SNI first. Explicitly trusted destinations are spliced and keep metadata-only
+# Squid access logs; every other HTTPS destination is decrypted for ICAP analysis.
+ssl_bump peek bump_step1
+ssl_bump splice bypass_tls
+ssl_bump bump all
+
+icap_enable on
+icap_preview_enable on
+icap_preview_size 4096
+icap_service ai_reqmod reqmod_precache icap://127.0.0.1:1344/reqmod bypass=1 on-overload=bypass
+# Never send explicitly trusted HTTP destinations to ICAP. Analyze every method for
+# all remaining destinations; requests without a body are metadata-only.
+adaptation_access ai_reqmod deny bypass_http
+adaptation_access ai_reqmod allow all
+adaptation_send_client_ip on
+adaptation_send_username on
+icap_client_username_header X-Authenticated-User
+icap_client_username_encode on
+adaptation_meta X-Squid-Request-ID "%master_xaction"
+
+# Correlate this log with JSONL by X-AI-Event-ID returned by ICAP.
+logformat ai_access %ts.%03tu|%>a|%[un|%rm|%>ru|%>Hs|%Ss|%>st|%<st|%{X-AI-Event-ID}adapt::<last_h|%adapt::sum_trs
+access_log stdio:/var/log/squid/ai_access.log ai_access
+strip_query_terms on
+log_mime_hdrs off
+
+# Do not cache decrypted traffic or retain full bodies in Squid logs.
+cache deny all

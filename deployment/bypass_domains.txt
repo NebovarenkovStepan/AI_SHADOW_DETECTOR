@@ -1,0 +1,7 @@
+# One domain per line. These destinations bypass TLS decryption and ICAP body analysis.
+# Exact domain:
+# updates.example.org
+# Domain and all subdomains:
+# *.trusted.example.org
+# Advanced entries may use an explicit regular expression prefixed with re:
+# re:^(?:api|cdn)\.example\.net$

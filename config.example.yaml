@@ -1,0 +1,159 @@
+sensor_id: squid-lab-01
+
+# ICAP is intentionally loopback-only. Squid must run on the same VM.
+server:
+  host: 127.0.0.1
+  port: 1344
+  max_connections: 32
+  socket_timeout_seconds: 30
+  max_header_bytes: 65536
+  # 128 MiB request budget: enough for one 100 MiB file plus multipart framing.
+  max_body_bytes: 134217728
+  preview_bytes: 4096
+
+policy:
+  id: ai-upload-policy
+  version: "2"
+  mode: analyze_only
+
+logging:
+  path: /etc/AI_Proxy/logs/ai_traffic_events.jsonl
+  health_path: /etc/AI_Proxy/logs/health.json
+  max_bytes: 10485760
+  backups: 5
+
+file_content:
+  enabled: true
+  max_file_bytes: 104857600
+  max_characters: 200000
+  max_request_characters: 300000
+  max_pdf_pages: 50
+  timeout_ms: 2000
+  legacy_text_encoding: cp1251
+
+# Store a bounded, secret-masked representation of textual HTTP request bodies.
+# Multipart file bytes are represented by separate file events, not duplicated here.
+request_body:
+  enabled: true
+  max_characters: 200000
+  legacy_text_encoding: cp1251
+
+# Optional retention of original uploaded files for authenticated download.
+# Enable only after defining retention/access policy and creating the host directory.
+stored_files:
+  enabled: false
+  directory: /etc/AI_Proxy/files
+  max_file_bytes: 104857600
+  max_total_bytes: 536870912
+  retention_days: 7
+
+# Best-effort MAC lookup for clients on the same IPv4 L2 segment as the proxy.
+# Routed clients have no ARP entry on the proxy and will keep device_mac: null.
+device_identity:
+  arp_lookup_enabled: true
+  arp_table_path: /proc/net/arp
+  cache_ttl_seconds: 60
+
+# Read-only browser UI and JSON API. Before enabling, replace the password.
+# For a LAN deployment, use host 0.0.0.0 and restrict TCP/8080 by firewall to admins.
+web:
+  enabled: false
+  host: 127.0.0.1
+  port: 8080
+  username: admin
+  password: CHANGE_ME_BEFORE_ENABLING_WEB
+  session_timeout_seconds: 3600
+  max_scan_events: 10000
+  # Dashboard-only exclusions. Traffic remains available in the raw JSONL log.
+  hidden_domains_file: /etc/AI_Proxy/acl/dashboard_hidden_domains.txt
+  hidden_domain_regex:
+    - '^login\.microsoftonline\.com$'
+    - '^substrate\.office\.com$'
+    - '(?:^|.*\.)events\.data\.microsoft\.com$'
+    - '(?:^|.*\.)aria\.microsoft\.com$'
+  tls:
+    enabled: false
+    cert_file: null
+    key_file: null
+
+extraction_limits:
+  archive_entries: 256
+  archive_bytes: 16777216
+  archive_ratio: 100
+  max_nodes: 100000
+
+catalog:
+  version: "2026-12-14"
+  # Exact full-match regular expressions. Matching is case-insensitive.
+  # These expressions classify approved AI destinations. Full-analysis mode still
+  # sends their requests to ICAP; the catalog affects labels, not collection.
+  approved_domain_regex:
+    - '^approved-ai\.example\.org$'
+  services:
+    - id: deepseek
+      name: DeepSeek
+      owner: security
+      updated_at: "2026-11-12"
+      domain_regex: ['(^|.*\.)deepseek\.com$']
+    - id: openai
+      name: OpenAI / ChatGPT
+      owner: security
+      updated_at: "2026-11-12"
+      domain_regex: ['(^|.*\.)openai\.com$', '(^|.*\.)chatgpt\.com$']
+    - id: anthropic
+      name: Anthropic / Claude
+      owner: security
+      updated_at: "2026-11-12"
+      domain_regex: ['(^|.*\.)anthropic\.com$', '(^|.*\.)claude\.ai$']
+    - id: google-gemini
+      name: Google Gemini
+      owner: security
+      updated_at: "2026-11-12"
+      domain_regex: ['^gemini\.google\.com$', '^generativelanguage\.googleapis\.com$']
+    - id: microsoft-copilot
+      name: Microsoft Copilot
+      owner: security
+      updated_at: "2026-11-12"
+      domain_regex: ['^copilot\.microsoft\.com$']
+    - id: mistral
+      name: Mistral Le Chat
+      owner: security
+      updated_at: "2026-11-12"
+      domain_regex: ['(^|.*\.)mistral\.ai$']
+    - id: perplexity
+      name: Perplexity
+      owner: security
+      updated_at: "2026-11-12"
+      domain_regex: ['(^|.*\.)perplexity\.ai$']
+    - id: qwen
+      name: Qwen Chat
+      owner: security
+      updated_at: "2026-12-14"
+      domain_regex: ['(^|.*\.)qwen\.ai$']
+    - id: arena
+      name: Arena
+      owner: security
+      updated_at: "2026-11-13"
+      domain_regex: ['(^|.*\.)arena\.ai$', '^arena-api-stable\.arena-preview\.com$']
+    - id: yandex-alice
+      name: Yandex Alice AI
+      owner: security
+      updated_at: "2026-12-03"
+      domain_regex: ['(^|.*\.)alice\.yandex\.ru$']
+
+# Read only by install_server.sh. The application safely ignores this section.
+deployment:
+  image_archive: ./ai-proxy-icap_1.5.9_linux-amd64.tar
+  install_dir: /opt/ai-proxy-deploy
+  lan_cidr: 192.168.0.0/24
+  proxy_port: 3128
+  squid_user: proxy
+  certgen: /usr/lib/squid/security_file_certgen
+  ssl_db: /var/lib/squid/ssl_db
+  ca_dir: /etc/squid/ai-traffic-control/ca
+  bypass_domains_file: /etc/AI_Proxy/bypass_domains.txt
+  bypass_acl_file: /etc/AI_Proxy/acl/bypass_domain_regex.txt
+  configure_firewall: false
+  admin_cidr: 192.168.0.103/32
+  web_dns_name: proxy.lab.local
+  web_ip: 192.168.0.120

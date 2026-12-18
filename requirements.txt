@@ -1,0 +1,4 @@
+PyYAML==6.0.3
+jsonschema==4.26.0
+pypdf==6.18.0
+defusedxml==0.7.1

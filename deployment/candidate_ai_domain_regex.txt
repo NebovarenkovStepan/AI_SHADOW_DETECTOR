@@ -1,0 +1,10 @@
+(^|.*\.)deepseek\.com$
+(^|.*\.)openai\.com$
+(^|.*\.)chatgpt\.com$
+(^|.*\.)anthropic\.com$
+(^|.*\.)claude\.ai$
+^gemini\.google\.com$
+^generativelanguage\.googleapis\.com$
+^copilot\.microsoft\.com$
+(^|.*\.)mistral\.ai$
+(^|.*\.)perplexity\.ai$
